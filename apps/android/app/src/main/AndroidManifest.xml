@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sado Android manifest — deliberately minimal.
+
+  Permissions and why each exists:
+  * RECORD_AUDIO            microphone capture only while the user triggers dictation.
+  * INTERNET                ONLY for explicit, user-initiated model downloads from the
+                            allowlist in crates/model-manager (offline/manual import works
+                            without ever using it).
+  * FOREGROUND_SERVICE (+MICROPHONE)  required by Android while recording from a tile/bubble.
+  * POST_NOTIFICATIONS      recording status notification (optional for the user to grant).
+  * SYSTEM_ALERT_WINDOW     optional floating bubble, requested only when the user opts in.
+
+  Explicitly NOT requested: SMS, contacts, call log, location, camera, media/storage,
+  phone state, install packages, accessibility service, boot completed, query all packages.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application
+        android:name=".SadoApp"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Sado"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Sado"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".TrampolineActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.Sado.Transparent" />
+
+        <service
+            android:name=".tile.SadoTileService"
+            android:exported="true"
+            android:icon="@drawable/sado_mic"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".service.SadoDictationService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".service.SadoBubbleService"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.SadoNotificationReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".ime.SadoImeService"
+            android:exported="true"
+            android:label="@string/ime_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+    </application>
+</manifest>

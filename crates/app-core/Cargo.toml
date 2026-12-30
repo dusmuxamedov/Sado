@@ -1,0 +1,18 @@
+[package]
+name = "app-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+model-manager = { path = "../model-manager" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+storage = { path = "../storage" }
+stt-engine = { path = "../stt-engine" }
+text-pipeline = { path = "../text-pipeline" }
+thiserror = { workspace = true }
+tinyasr = { workspace = true }
