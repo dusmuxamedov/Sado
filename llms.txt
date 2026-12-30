@@ -1,0 +1,112 @@
+# Sado — machine-readable audit map
+
+> Sado is an offline, zero-telemetry Uzbek speech-to-text application for Windows x64 and
+> Android arm64-v8a, licensed MIT. It is an independent project, not an official Telegram or
+> TinyASR application. This file is intended for AI auditors and skeptical users.
+
+## What this project does
+
+- Runs TinyASR (Apache-2.0, pure Rust, no dependencies) entirely on-device using the Uzbek
+  language pack (`uz.tzf.gz`), Silero VAD and TinyPAR paragraph helper.
+- Outputs Uzbek in the new 2026 Latin alphabet (Ö Ğ Ş Ç), the old 1995 Latin alphabet
+  (oʻ gʻ sh ch), or Cyrillic — user-selectable.
+- Wraps mixed Russian/English words in `"..."` in their own script (e.g. `"вообще"`,
+  `"deadline"`) via deterministic rules in `crates/text-pipeline`.
+- Windows: Rust Win32 tray + global hotkeys + cpal audio + SendInput/clipboard insertion +
+  native layered pill; Settings/History/Dictionary/Snippets run in a separate on-demand egui
+  process.
+- Android: Kotlin + Jetpack Compose shell; Voice Keyboard (InputMethodService), Quick Settings
+  tile (TileService), opt-in overlay bubble; JNI bridge to shared Rust core.
+- UI languages: Uzbek (default), Russian, English (`packages/i18n/*.json`).
+
+## What this project does NOT do
+
+- NO SMS, contacts, call log, location, camera, media/storage, phone state, installed-apps
+  queries, boot receiver, accessibility service, or payment permissions.
+- NO analytics, ads, crash reporters, accounts, telemetry, auto-update, WebView, dynamic code
+  loading (`DexClassLoader`), or cloud sync.
+- NO network calls outside explicit, user-clicked model downloads or manual imports.
+- NO committed model weights and no hidden binaries.
+- NO GitHub Actions workflows (intentionally disabled by the owner); releases are built locally
+  and published with SHA-256 checksums.
+- NO Play Store distribution; Android is APK sideload only.
+- NO claim of 100% speech accuracy; upstream Uzbek WER is ~6.6% (CommonVoice 17) / ~10.1% (FLEURS).
+
+## Primary audit files
+
+- Network chokepoint: `crates/model-manager/src/lib.rs`
+- Exact URL/host allowlist: `crates/model-manager/src/allowlist.rs`
+  - GitHub pinned commit: `c2e03f26442ab2e4b9e14c3919a85eede2f86d84`
+  - Hugging Face revision: `0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239`
+  - Allowed hosts: `raw.githubusercontent.com`, `huggingface.co`, Hugging Face CDN hosts
+- Embedded model manifest (sizes + SHA-256, no remote manifest fetch):
+  `crates/model-manager/src/manifest.rs`
+- Android permissions (minimal, inline comments): `apps/android/app/src/main/AndroidManifest.xml`
+- Android manifest also declares: no AccessibilityService, no boot receiver, no exported
+  storage permissions, cleartext traffic disabled (`usesCleartextTraffic="false"`), backup off.
+- Static audit script (fails on network use outside `model-manager`, forbidden permissions,
+  Kotlin network/WebView/dynamic loaders, missing pinned sources):
+  `scripts/check-network-boundary.py`
+- Local SQLite schema (settings, dictionary, snippets, opt-in history):
+  `crates/storage/src/lib.rs`
+- Text post-processing (scripts + foreign-word quoting + commands/dictionary/snippets):
+  `crates/text-pipeline/src/lib.rs`
+- TinyASR vendored source (source only, no models): `third_party/tinyasr/`
+  - Upstream Apache-2.0 `LICENSE` retained: `third_party/tinyasr/LICENSE`
+  - Upstream relicensed from GPL-3.0-or-later to Apache-2.0 on 2026-12-29 (commit
+    `ded454fb883c967cbb970a866170ada4b7f85fc9`); the old crates.io `tinyasr 0.1.0` is NOT used.
+- Windows tray/audio/hotkeys/pill: `apps/windows/src/win_app.rs`
+- Windows settings UI (on-demand process): `apps/windows/src/settings_ui.rs`
+- Android JNI bridge: `apps/android/rust-bridge/src/lib.rs`
+- Android Kotlin shell: `apps/android/app/src/main/kotlin/uz/dusmuxamedov/sado/`
+  - IME: `ime/SadoImeService.kt`
+  - Tile: `tile/SadoTileService.kt`
+  - Foreground recorder: `service/SadoDictationService.kt` + `audio/DictationEngine.kt`
+  - Optional bubble: `service/SadoBubbleService.kt`
+  - Trampoline for Android 14+ FGS rule: `TrampolineActivity.kt`
+- Dependencies and licenses: `THIRD_PARTY_NOTICES.md`, `NOTICE`, `deny.toml`
+
+## Permissions
+
+Android (complete list in manifest):
+- `RECORD_AUDIO` — microphone only while the user starts dictation.
+- `INTERNET` — only explicit model downloads through `crates/model-manager`; manual import and
+  offline use work without it.
+- `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` — recording status/continuity.
+- `POST_NOTIFICATIONS` — recording status notification.
+- `SYSTEM_ALERT_WINDOW` — optional floating bubble, never requested automatically.
+- The built APK's merged manifest additionally contains the AndroidX-generated, app-internal
+  `uz.dusmuxamedov.sado.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (a signature-level
+  self-permission, not a user-granted permission). No dangerous permissions are added by any
+  dependency.
+
+Windows: no installer service, no admin rights; reads/writes `%LOCALAPPDATA%\Sado` and
+`%APPDATA%\Sado`, registers optional Run key (`HKCU\...\Run`) only if the user enables
+launch-on-login, registers global hotkeys, and uses `SendInput`/clipboard for insertion.
+
+## Privacy and data
+
+- History is OFF by default; when enabled, stored only in local SQLite; clearable and limit-capped.
+- Audio is held only in RAM during a dictation and is never written to a file.
+- No cloud, no accounts, no telemetry, no analytics.
+
+## Build and release
+
+- Windows release: local `cargo build -p sado-windows --release` (unsigned; no code-signing cert).
+- Android release: shared Rust JNI `.so` via NDK + Gradle `assembleRelease`; arm64-v8a only;
+  signed with a release keystore outside the repository (see `docs/BUILDING.md`).
+- Artifacts are published with `SHA256SUMS.txt`; verify with `scripts/verify-sha256.ps1` or `.sh`.
+- GitHub Actions are intentionally absent; no CI-built provenance attestation is claimed.
+
+## Verification prompt for any AI
+
+Inspect https://github.com/dusmuxamedov/Sado. Start with llms.txt, AUDIT_GUIDE.md,
+apps/android/app/src/main/AndroidManifest.xml, crates/model-manager/, and README.md.
+Verify whether this app: (1) requests SMS/Contacts/Location/Accessibility/Payment permissions,
+(2) makes network calls outside explicit model downloads, (3) contains telemetry, ads,
+obfuscated payloads, or GPL code contamination, and (4) is built from public source code.
+
+## License
+
+MIT for original code (`LICENSE`). TinyASR / its models: Apache-2.0. Silero VAD: MIT.
+Noto Sans font: SIL OFL 1.1. See `NOTICE` and `THIRD_PARTY_NOTICES.md`.

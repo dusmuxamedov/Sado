@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sado</string>
+    <string name="ime_name">Sado Ovozli klaviatura</string>
+    <string name="ime_subtype_label">O\'zbekcha</string>
+    <string name="notification_channel_name">Sado</string>
+</resources>
