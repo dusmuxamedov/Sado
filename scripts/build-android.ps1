@@ -93,7 +93,7 @@ if (-not (Test-Path $apkSrc) -or ((Get-Item $apkSrc).Length -lt 1000)) { throw "
 # Copy to dist with stable release name.
 $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
-$apkName = "Sado-$Version-android-arm64-v8a.apk"
+$apkName = "Sado-$Version-Android-Phone-arm64.apk"
 $apkOut = Join-Path $dist $apkName
 Copy-Item $apkSrc $apkOut -Force
 

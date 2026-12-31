@@ -56,10 +56,15 @@ models/
 .DS_Store
 Thumbs.db
 
-# Documentation / markdown (never published to GitHub, GitLab or any public place)
+# Documentation / markdown (local audit/legal docs stay private unless explicitly opened)
 *.md
 *.markdown
 docs/
+
+# Public repository README translations requested by the owner
+!/README.md
+!/README-RU.md
+!/README-EN.md
 
 # Environment files (never committed)
 .env*

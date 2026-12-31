@@ -20,7 +20,7 @@ if (-not (Test-Path $exe)) { throw "sado.exe not found at $exe" }
 
 $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
-$pkg = Join-Path $dist "Sado-$Version-windows-x64"
+$pkg = Join-Path $dist "Sado-$Version-Windows-PC-x64"
 if (Test-Path $pkg) { Remove-Item -Recurse -Force $pkg }
 New-Item -ItemType Directory -Force $pkg | Out-Null
 Copy-Item $exe (Join-Path $pkg "Sado.exe")
@@ -31,7 +31,7 @@ Copy-Item "README.md" (Join-Path $pkg "README.md")
 Copy-Item "docs\INSTALL_TRUST_GUIDE.md" (Join-Path $pkg "INSTALL_TRUST_GUIDE.md")
 Copy-Item "assets\logo\sado-logo.svg" (Join-Path $pkg "sado-logo.svg")
 
-$zipPath = Join-Path $dist "Sado-$Version-windows-x64.zip"
+$zipPath = Join-Path $dist "Sado-$Version-Windows-PC-x64.zip"
 if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
 Compress-Archive -Path (Join-Path $pkg "*") -DestinationPath $zipPath -Force
 Write-Output "Portable ZIP: $zipPath"
