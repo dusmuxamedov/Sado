@@ -55,3 +55,44 @@ models/
 .commandcode/
 .DS_Store
 Thumbs.db
+
+# Documentation / markdown (never published to GitHub, GitLab or any public place)
+*.md
+*.markdown
+docs/
+
+# Environment files (never committed)
+.env*
+
+# Node / JavaScript dependencies
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python virtual environments and caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Build outputs and caches
+.next/
+.nuxt/
+.cache/
+coverage/
+*.log
+logs/
+
+# IDE, editor and local agent state
+.vscode/
+.idea/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.agents/
+.aider*
+*.swp
